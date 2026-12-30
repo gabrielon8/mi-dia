@@ -43,12 +43,12 @@ describe('traer lo personal del Cuaderno', () => {
     expect(live(getDoc().events)).toHaveLength(1);
   });
 
-  it('un borrado en el Cuaderno llega; lo cambiado aquí después manda', () => {
+  it('lo borrado en el Cuaderno no se borra aquí', () => {
     bringFrom(cuaderno());
     const d = cuaderno();
     d.workouts.w = { ...d.workouts.w, _ts: 20, _del: true };
     bringFrom(d);
-    expect(live(getDoc().workouts)).toHaveLength(0);
+    expect(live(getDoc().workouts)).toHaveLength(1);
   });
 
   it('rechaza un archivo que no es un cuaderno', () => {

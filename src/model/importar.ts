@@ -7,11 +7,12 @@ import { emptyDoc, type CollectionName, type Doc } from './types';
 const SETTING = /^(habito_|habitos-|cumple_|marca5k_|rutina_|cambio_|peso_|menu-|dato_)|^(presupuestos|entrenador|objetivo-5k|plan-semana|gastos-cat|avisos-movil)$/;
 const ALL: CollectionName[] = ['workouts', 'shopping', 'expenses', 'health'];
 
-/** De un cuaderno entero, solo lo personal (también lo borrado, para que aquí se borre igual). */
+/** De un cuaderno entero, solo lo personal. Lo borrado allí no se trae: las dos apps ya van por separado
+ *  y quitar lo personal del Cuaderno no puede borrarlo aquí. */
 export function onlyPersonal(src: any): Doc {
   const out = emptyDoc() as any;
   const take = (c: string, ok: (id: string, r: any) => boolean) => {
-    for (const [id, r] of Object.entries<any>(src?.[c] ?? {})) if (ok(id, r)) out[c][id] = r;
+    for (const [id, r] of Object.entries<any>(src?.[c] ?? {})) if (!r._del && ok(id, r)) out[c][id] = r;
   };
   for (const c of ALL) take(c, () => true);
   take('events', (id, r) => !!r.personal && !isTaskEvent(id));
@@ -30,7 +31,7 @@ export function bringFrom(src: unknown): Traido {
   const inc = onlyPersonal(src) as any;
   inc.schema = (src as any).schema;
   const before = getDoc() as any;
-  const fresh = (c: string) => Object.values<any>(inc[c]).filter((r) => !r._del && (!before[c][r.id] || before[c][r.id]._ts < r._ts)).length;
+  const fresh = (c: string) => Object.values<any>(inc[c]).filter((r) => (!before[c][r.id] || before[c][r.id]._ts < r._ts)).length;
   const counts: [string, number][] = [
     ['entrenos', fresh('workouts')], ['días de Garmin', fresh('health')], ['citas', fresh('events')], ['tareas y recados', fresh('todos')],
     ['cosas de la compra', fresh('shopping')], ['gastos', fresh('expenses')], ['rutinas, objetivos y apuntes', fresh('settings')],

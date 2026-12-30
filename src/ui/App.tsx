@@ -15,7 +15,6 @@ import { MiDia } from './MiDia';
 import { ClaudeGuideButton, PasteOrdersButton } from './PasteOrders';
 import { today } from './today';
 
-export const CUADERNO_URL = 'https://gabrielon8.github.io/cuaderno-del-profesor/';
 /** Dónde guarda el Cuaderno sus cosas (la misma dirección web, así que se pueden leer desde aquí). */
 const CUADERNO_KEY = 'cuaderno-doc';
 const CUADERNO_FOLDER = 'Cuaderno del profesor';
@@ -80,7 +79,6 @@ export function App() {
       <header className="top">
         <h1>☀️ Mi día</h1>
         <span className="spacer" />
-        <a className="btn" href={CUADERNO_URL} target="_blank" rel="noopener noreferrer" title="Abrir el Cuaderno" aria-label="Abrir el Cuaderno">📒<span className="lbl"> Cuaderno</span></a>
         <SyncBadge onOpen={() => setView('datos')} />
         <button className="icon" disabled={!canUndo} title={`Deshacer ${undoLabel}`} aria-label="Deshacer" onClick={undo}>↶</button>
         <button className="icon" disabled={!canRedo} title={`Rehacer ${redoLabel}`} aria-label="Rehacer" onClick={redo}>↷</button>
@@ -89,7 +87,7 @@ export function App() {
       <div className="main">
         <main className="content">
           {view === 'dia' && empty && <div className="card start">
-            <p><b>Esta app está vacía.</b> Trae tus cosas de «Mi día» desde el Cuaderno: el Cuaderno no se toca.</p>
+            <p><b>Esta app está vacía.</b> Trae tus cosas de «Mi día» desde el Cuaderno.</p>
             <button className="primary" onClick={() => setView('datos')}>Traer mis datos</button>
           </div>}
           {view === 'dia'
