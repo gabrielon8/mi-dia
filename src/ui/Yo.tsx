@@ -118,7 +118,7 @@ function Hero({ doc, days, date }: { doc: Doc; days: Health[]; date: string }) {
       </svg>
       <div>
         <h2>{LEVEL[r.level]} {r.title}</h2>
-        <p>{r.text}</p>
+        <p>{r.level === 'sin' && garminReady() && !garminOn() ? 'En este móvil Garmin no está conectado: pulsa «Conectar Garmin», aquí debajo, y pega tu clave.' : r.text}</p>
         <ul>{r.signs.map((s) => <li key={s.text}>{s.ok ? '✓' : '⚠'} {s.text}</li>)}{d?.bbHigh && <li>🔋 Máximo de hoy: {d.bbHigh}</li>}</ul>
       </div>
     </section>
