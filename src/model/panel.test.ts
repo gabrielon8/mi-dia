@@ -11,7 +11,8 @@ describe('widget «Entreno»', () => {
     saveWorkout({ date: '2027-01-05', sport: 'gym', title: 'Full body A', detail: 'Hack squat 3×6\n\nRemo 2×10' });
     saveWorkout({ date: '2027-01-07', sport: 'series' });
     const p = panelData(getDoc(), '2027-01-05');
-    expect(p).toMatchObject({ bb: null, sleep: '', sleepOk: null, count: 0 });
+    expect(p).toMatchObject({ bb: null, count: 0, records: [], muscles: [], streak: 0, weeks: [0, 0, 0, 0, 0, 0, 0, 0] });
+    expect(p.coming.map((c) => c.text)).toEqual(['Series']);
     expect(p.today).toEqual([{ sport: 'gym', title: 'Full body A', kind: 'Gym', lines: ['Hack squat 3×6', 'Remo 2×10'], done: false }]);
     expect(p.next).toEqual({ date: '2027-01-07', text: 'Series' });
     expect(p.week.map((d) => d.map((c) => c.text))).toEqual([[], ['Gym'], [], ['Series'], [], [], []]);
