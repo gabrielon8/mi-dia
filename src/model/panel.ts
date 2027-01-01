@@ -2,7 +2,8 @@
 import { dec, healthDays, hm, sportOfAct, actLabel, actText, reading, weekOf } from './health';
 import { sportInfo, workoutText, workoutsOn } from './midia';
 import { addDays, weekday } from './planner';
-import { liftText, running, strength, weekStreak } from './entreno';
+import { live } from './grading';
+import { liftText, parseLift, running, strength, weekStreak } from './entreno';
 import { MUSCLES, muscleMap, type Muscle } from './musculos';
 import type { Doc, HealthAct, Sport, Workout } from './types';
 
@@ -22,6 +23,10 @@ export interface WidgetPanel {
   streak: number;
   records: { name: string; value: string }[];
   muscles: { name: string; sets: number }[];
+  /** Kilos movidos en el gym (kilos × repeticiones apuntadas), de hace 7 semanas a esta. */
+  volume: number[];
+  /** Minutos por deporte en los últimos 90 días. */
+  sports: { name: string; sport: Sport; min: number }[];
   /** Objetivo de 5 km (segundos, 0 si no hay), mejor marca y las últimas carreras con su ritmo (s/km). */
   race: { goal: number; best: number; runs: { date: string; pace: number }[] };
   /** El último entreno grabado con el reloj. */
@@ -75,7 +80,25 @@ export function panelData(doc: Doc, today: string): WidgetPanel {
   const map = muscleMap(doc, today);
   const muscles = (Object.keys(MUSCLES) as Muscle[])
     .map((k) => ({ name: MUSCLES[k], sets: Math.round(map.by[k].sets) }))
-    .filter((x) => x.sets > 0).sort((a, b) => b.sets - a.sets).slice(0, 6);
+    .filter((x) => x.sets > 0).sort((a, b) => b.sets - a.sets);
+  const volume = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (const r of live(doc.settings as any) as any[]) {
+    if (!r.id.startsWith('peso_') || !r.text || r.date > today) continue;
+    const back = Math.floor((Date.parse(monday) - Date.parse(addDays(r.date, 1 - weekday(r.date)))) / (7 * 86400000));
+    if (back < 0 || back > 7) continue;
+    for (const set of String(r.text).split('·')) { const l = parseLift(set); if (l) volume[7 - back] += Math.round(l.kg * l.reps); }
+  }
+  const time = new Map<string, { name: string; sport: Sport; min: number }>();
+  const since = addDays(today, -89);
+  for (const x of days) {
+    if (x.date < since || x.date > today) continue;
+    for (const a of x.acts ?? []) {
+      const sport = sportOfAct(a.type), name = a.type === 'walking' ? 'Caminar' : sport === 'otro' ? actLabel(a) : sportInfo(sport === 'series' || sport === 'larga' ? 'carrera' : sport).label;
+      const t = time.get(name) ?? { name, sport: a.type === 'walking' ? 'descanso' as Sport : sport, min: 0 };
+      t.min += a.min; time.set(name, t);
+    }
+  }
+  const sports = [...time.values()].map((x) => ({ ...x, min: Math.round(x.min) })).filter((x) => x.min > 0).sort((a, b) => b.min - a.min).slice(0, 6);
   const by = new Map(days.map((x) => [x.date, x.acts ?? []]));
   const real = (date: string) => (by.get(date) ?? []).filter((a) => a.type !== 'walking' && a.min >= 8);
   let last: WidgetPanel['last'] = null;
@@ -98,7 +121,7 @@ export function panelData(doc: Doc, today: string): WidgetPanel {
     title: reading(doc, today).title, bb: d?.bb ?? null,
     today: dayItems(doc, today, w.days[weekday(today) - 1].acts),
     next,
-    streak: weekStreak(doc, today).now, records: records.slice(0, 5), muscles, race, last, month,
+    streak: weekStreak(doc, today).now, records: records.slice(0, 5), muscles, volume, sports, race, last, month,
     week: w.days.map((day) => dayItems(doc, day.date, day.acts).map((x) => ({ sport: x.sport, text: SHORT[x.sport] ?? sportInfo(x.sport).label, done: x.done }))),
     count: w.count, min: Math.round(w.min), km: Math.round(w.km * 10) / 10, at: d?.at ?? 0,
   };
