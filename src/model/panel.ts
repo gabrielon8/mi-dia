@@ -18,8 +18,7 @@ export interface WidgetPanel {
   /** Lunes a domingo. */
   week: PanelChip[][];
   count: number; min: number; km: number;
-  /** Para el widget que va pasando: lo que viene, récords y músculos. */
-  coming: { date: string; text: string; sport: Sport }[];
+  /** Para el widget que va pasando: récords y músculos. */
   streak: number;
   records: { name: string; value: string }[];
   muscles: { name: string; sets: number }[];
@@ -60,13 +59,11 @@ function dayItems(doc: Doc, date: string, acts: HealthAct[]): PanelItem[] {
 export function panelData(doc: Doc, today: string): WidgetPanel {
   const days = healthDays(doc), d = days.find((x) => x.date === today);
   const monday = addDays(today, 1 - weekday(today)), w = weekOf(doc, monday);
-  const coming: WidgetPanel['coming'] = [];
-  for (let i = 1; i <= 14 && coming.length < 5; i++) {
+  let next: WidgetPanel['next'] = null;
+  for (let i = 1; i <= 14 && !next; i++) {
     const date = addDays(today, i);
-    for (const n of workoutsOn(doc, date).filter((x) => !x.done && x.sport !== 'descanso')) {
-      const t = workoutText(n);
-      coming.push({ date, sport: n.sport, text: [t.label, t.extra].filter(Boolean).join(' · ') });
-    }
+    const n = workoutsOn(doc, date).find((x) => !x.done && x.sport !== 'descanso');
+    if (n) { const t = workoutText(n); next = { date, text: [t.label, t.extra].filter(Boolean).join(' · ') }; }
   }
   const run = running(doc);
   const records = strength(doc).slice(0, 4).map((x) => ({ name: x.name, value: liftText(x.best) }));
@@ -96,8 +93,8 @@ export function panelData(doc: Doc, today: string): WidgetPanel {
   return {
     title: reading(doc, today).title, bb: d?.bb ?? null,
     today: dayItems(doc, today, w.days[weekday(today) - 1].acts),
-    next: coming[0] ? { date: coming[0].date, text: coming[0].text } : null,
-    coming: coming.slice(0, 5), streak: weekStreak(doc, today).now, records: records.slice(0, 5), muscles, last, month,
+    next,
+    streak: weekStreak(doc, today).now, records: records.slice(0, 5), muscles, last, month,
     week: w.days.map((day) => dayItems(doc, day.date, day.acts).map((x) => ({ sport: x.sport, text: SHORT[x.sport] ?? sportInfo(x.sport).label, done: x.done }))),
     count: w.count, min: Math.round(w.min), km: Math.round(w.km * 10) / 10, at: d?.at ?? 0,
   };
