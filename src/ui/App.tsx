@@ -43,6 +43,7 @@ export function App() {
     if (!isNativeApp()) return;
     const openTo = (o: string) => {
       setView('dia');
+      if (o === 'yo') { localStorage.setItem('midia-tab', 'yo'); window.dispatchEvent(new Event('midia-yo')); }
       if (o === 'semana') setPlanWeek(true);
       if (o === 'dictar') setListen(true);
     };

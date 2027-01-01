@@ -55,6 +55,7 @@ export function MiDia({ doc, listen, onListened, plan, onPlanned }: {
     const last = localStorage.getItem('midia-tab');
     return last === 'entreno' ? 'yo' : TABS.find(([k]) => k === last)?.[0] ?? 'hoy'; // «Entreno» está ahora dentro de «Yo»
   });
+  useEffect(() => { const f = () => setTab('yo'); window.addEventListener('midia-yo', f); return () => window.removeEventListener('midia-yo', f); }, []);
   const pickTab = (k: Tab) => { setTab(k); localStorage.setItem('midia-tab', k); };
 
   const send = () => {

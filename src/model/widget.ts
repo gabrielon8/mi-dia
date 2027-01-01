@@ -4,6 +4,7 @@ import { datosDue } from './datos';
 import { live } from './grading';
 import { personalTodos, shopList, sportInfo, workoutText } from './midia';
 import { itemsBetween } from './mescal';
+import { panelData, type WidgetPanel } from './panel';
 import { addDays } from './planner';
 import { routineFor } from './rutinas';
 import type { Doc } from './types';
@@ -43,6 +44,8 @@ export interface WidgetData {
     /** Los círculos que se llenan: texto del centro y parte llena (0–1). */
     rings: { label: string; value: string; part: number; color: string }[];
     money: string;
+    /** Widget «Entreno». */
+    panel: WidgetPanel;
     /** El widget del mes: lo de este mes y los dos meses siguientes. */
     cal: { date: string; kind: string; time: string; title: string }[];
   };
@@ -80,6 +83,7 @@ function mine(doc: Doc, today: string): WidgetData['mio'] {
     shop: shopList(doc).filter((x) => !x.done).map((x) => x.text),
     rings: rings(doc, today),
     money: '',
+    panel: panelData(doc, today),
     cal: Object.entries(itemsBetween(doc, `${today.slice(0, 7)}-01`, addDays(today, 70)))
       .sort(([a], [b]) => a.localeCompare(b))
       .flatMap(([date, list]) => list.map((i) => ({ date, kind: i.kind, time: i.time, title: i.kind === 'cumple' ? `🎂 ${i.title}` : i.title }))),
