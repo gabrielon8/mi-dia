@@ -22,6 +22,8 @@ export interface WidgetPanel {
   streak: number;
   records: { name: string; value: string }[];
   muscles: { name: string; sets: number }[];
+  /** Objetivo de 5 km (segundos, 0 si no hay), mejor marca y las últimas carreras con su ritmo (s/km). */
+  race: { goal: number; best: number; runs: { date: string; pace: number }[] };
   /** El último entreno grabado con el reloj. */
   last: { date: string; title: string; values: [string, string][] } | null;
   /** Calendario del mes: días antes del 1 (empezando en lunes) y cada día con su entreno. */
@@ -67,7 +69,9 @@ export function panelData(doc: Doc, today: string): WidgetPanel {
   }
   const run = running(doc);
   const records = strength(doc).slice(0, 4).map((x) => ({ name: x.name, value: liftText(x.best) }));
-  if (run.best5) records.unshift({ name: '5 km', value: clock(run.best5.secs) });
+  const runs = days.flatMap((x) => (x.acts ?? []).filter((a) => sportOfAct(a.type) === 'carrera' && (a.km ?? 0) >= 1 && a.min >= 8)
+    .map((a) => ({ date: x.date, pace: Math.round((a.min * 60) / a.km!) }))).filter((x) => x.date <= today).slice(-12);
+  const race = { goal: run.goal ?? 0, best: run.best5?.secs ?? 0, runs };
   const map = muscleMap(doc, today);
   const muscles = (Object.keys(MUSCLES) as Muscle[])
     .map((k) => ({ name: MUSCLES[k], sets: Math.round(map.by[k].sets) }))
@@ -94,7 +98,7 @@ export function panelData(doc: Doc, today: string): WidgetPanel {
     title: reading(doc, today).title, bb: d?.bb ?? null,
     today: dayItems(doc, today, w.days[weekday(today) - 1].acts),
     next,
-    streak: weekStreak(doc, today).now, records: records.slice(0, 5), muscles, last, month,
+    streak: weekStreak(doc, today).now, records: records.slice(0, 5), muscles, race, last, month,
     week: w.days.map((day) => dayItems(doc, day.date, day.acts).map((x) => ({ sport: x.sport, text: SHORT[x.sport] ?? sportInfo(x.sport).label, done: x.done }))),
     count: w.count, min: Math.round(w.min), km: Math.round(w.km * 10) / 10, at: d?.at ?? 0,
   };
