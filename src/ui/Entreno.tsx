@@ -248,7 +248,15 @@ export function YearGrid({ doc, date }: { doc: Doc; date: string }) {
     const weeks = Array.from({ length: 26 }, (_, i) => addDays(start, (first + i) * 7));
     return (
       <svg key={first} viewBox="0 0 312 98" role="img" aria-label="Días de entreno">
-        {weeks.map((m, i) => (i === 0 || m.slice(5, 7) !== weeks[i - 1].slice(5, 7)) && (i < 24) && !(i === 0 && weeks[1].slice(5, 7) !== m.slice(5, 7)) ? <text key={m} x={i * 12} y="9">{at(m).toLocaleDateString('es-ES', { month: 'short' })}</text> : null)}
+        {/* El mes lo pone la semana en la que empieza; en las dos últimas columnas, el nombre va hacia la izquierda para que quepa. */}
+        {weeks.map((m, i) => {
+          const end = (w: string) => { const last = addDays(w, 6); return last > date ? date : last; };
+          const starts = i === 0 ? end(weeks[1]).slice(5, 7) === end(m).slice(5, 7) : end(m).slice(5, 7) !== end(weeks[i - 1]).slice(5, 7);
+          // En la primera mitad no se repite al final el mes que abre la segunda.
+          return starts && m <= date && (first === 26 || i < 24)
+            ? <text key={m} x={i < 24 ? i * 12 : i * 12 + 10} y="9" textAnchor={i < 24 ? 'start' : 'end'}>{at(end(m)).toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</text>
+            : null;
+        })}
         {weeks.flatMap((m, i) => Array.from({ length: 7 }, (_, j) => addDays(m, j)).map((d, j) => (d > date ? null
           : <rect key={d} x={i * 12} y={14 + j * 12} width="10" height="10" rx="2" fill={LEVELS[dayLevel(days.get(d) ?? 0)]} className={d === sel ? 'on' : d === date ? 'today' : ''} onClick={() => setSel(d === sel ? null : d)}><title>{dayText(d)}: {days.has(d) ? hm(days.get(d)!) : 'sin entreno'}</title></rect>)))}
       </svg>);
