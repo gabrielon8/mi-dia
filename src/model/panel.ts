@@ -2,6 +2,7 @@
 import { dec, healthDays, hm, sportOfAct, actLabel, actText, reading, weekOf } from './health';
 import { sportInfo, workoutText, workoutsOn } from './midia';
 import { addDays, weekday } from './planner';
+import { countdown } from './vida';
 import { live } from './grading';
 import { liftText, parseLift, running, strength, weekStreak } from './entreno';
 import { MUSCLES, muscleMap, type Muscle } from './musculos';
@@ -33,6 +34,7 @@ export interface WidgetPanel {
   last: { date: string; title: string; values: [string, string][] } | null;
   /** Calendario del mes: días antes del 1 (empezando en lunes) y cada día con su entreno. */
   month: { of: string; skip: number; days: ({ sport: Sport; done: boolean } | null)[] };
+  countdown: { title: string; date: string } | null;
   /** A qué hora se leyó el reloj (milisegundos), o 0. */
   at: number;
 }
@@ -121,7 +123,7 @@ export function panelData(doc: Doc, today: string): WidgetPanel {
     title: reading(doc, today).title, bb: d?.bb ?? null,
     today: dayItems(doc, today, w.days[weekday(today) - 1].acts),
     next,
-    streak: weekStreak(doc, today).now, records: records.slice(0, 5), muscles, volume, sports, race, last, month,
+    streak: weekStreak(doc, today).now, records: records.slice(0, 5), countdown: countdown(doc) ?? null, muscles, volume, sports, race, last, month,
     week: w.days.map((day) => dayItems(doc, day.date, day.acts).map((x) => ({ sport: x.sport, text: SHORT[x.sport] ?? sportInfo(x.sport).label, done: x.done }))),
     count: w.count, min: Math.round(w.min), km: Math.round(w.km * 10) / 10, at: d?.at ?? 0,
   };

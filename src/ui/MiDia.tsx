@@ -18,6 +18,7 @@ import { TrainToday } from './Entreno';
 import { RestBar } from './Rutinas';
 import { Cumples, Objetivos, Panel } from './Vida';
 import { birthdays } from '../model/vida';
+import { Cuenta } from './Cuenta';
 import { Fold } from './Fold';
 import { Modal } from './Modal';
 
@@ -56,6 +57,7 @@ export function MiDia({ doc, listen, onListened, plan, onPlanned }: {
     return last === 'entreno' ? 'yo' : TABS.find(([k]) => k === last)?.[0] ?? 'hoy'; // «Entreno» está ahora dentro de «Yo»
   });
   useEffect(() => { const f = () => setTab('yo'); window.addEventListener('midia-yo', f); return () => window.removeEventListener('midia-yo', f); }, []);
+  useEffect(() => { const f = () => setTab('hoy'); window.addEventListener('midia-inicio', f); return () => window.removeEventListener('midia-inicio', f); }, []);
   const pickTab = (k: Tab) => { setTab(k); localStorage.setItem('midia-tab', k); };
 
   const send = () => {
@@ -92,6 +94,7 @@ export function MiDia({ doc, listen, onListened, plan, onPlanned }: {
         {TABS.map(([k, label]) => <button key={k} className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => pickTab(k)}>{label}</button>)}
       </nav>
 
+      {tab === 'hoy' && <Cuenta doc={doc} date={t} />}
       {tab === 'hoy' && <Panel doc={doc} />}
       {tab === 'yo' && <Yo doc={doc} onEdit={(w) => setEdit({ w })} onMsg={setMsg} onPlan={setPlanning} />}
 

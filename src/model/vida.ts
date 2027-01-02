@@ -115,6 +115,13 @@ export const removeMark = (id: string) => del('Borrar marca', id);
 export const goal5k = (doc: Doc): number | undefined => rec<{ secs: number }>(doc, 'objetivo-5k')?.secs;
 export const setGoal5k = (secs: number) => put('Objetivo 5K', 'objetivo-5k', { secs });
 
+// ---------- Cuenta atrás ----------
+
+export interface Countdown { title: string; date: string }
+export const countdown = (doc: Doc): Countdown | undefined => { const r = rec<Countdown>(doc, 'cuenta-atras'); return r?.title && r.date ? { title: r.title, date: r.date } : undefined; };
+export const setCountdown = (title: string, date: string) => put('Cuenta atrás', 'cuenta-atras', { title: title.trim(), date });
+export const removeCountdown = () => del('Quitar cuenta atrás', 'cuenta-atras');
+
 // ---------- Topes de gasto ----------
 
 export const budgets = (doc: Doc): Record<string, number> => rec<{ map: Record<string, number> }>(doc, 'presupuestos')?.map ?? {};
